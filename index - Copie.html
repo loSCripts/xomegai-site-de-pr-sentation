@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animation de Cercles</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #fcfaf7;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+            scroll-behavior: smooth;
+        }
+
+        body::-webkit-scrollbar {
+            display: none;
+        }
+
+        body {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 8px solid black;
+            pointer-events: none;
+            z-index: 99999;
+        }
+
+        /* Page d'accueil - Section Hero */
+        .hero-section {
+            min-height: 100vh;
+            width: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            background: #fcfaf7;
+            z-index: 100;
+        }
+
+        .top-navigation {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: auto;
+            height: 55px;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 50px;
+            z-index: 10003;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            gap: 20px;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-logo {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .nav-brand {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .nav-brand-name {
+            font-size: 15px;
+            font-weight: bold;
+            color: black;
+            letter-spacing: 0.5px;
+            line-height: 1.1;
+        }
+
+        .nav-brand-tagline {
+            font-size: 8px;
+            color: #666;
+            line-height: 1.2;
+        }
+
+        .nav-center {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .nav-link {
+            font-size: 14px;
+            color: black;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.2s;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            opacity: 0.6;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-button {
+            background: rgba(220, 210, 200, 0.8);
+            color: black;
+            border: none;
+            border-radius: 25px;
+            padding: 8px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            white-space: nowrap;
+        }
+
+        .nav-button:hover {
+            opacity: 0.8;
+        }
+
+        .sidebar {
+            position: absolute;
+            right: 8px;
+            top: 8px;
+            width: 80px;
+            height: calc(100vh - 16px);
+            background: #fcfaf7;
+            border-left: 2px solid #e0e0e0;
+            overflow-y: scroll;
+            overflow-x: visible;
+            z-index: 10000;
+            padding: 8px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .floating-container {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100px;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10002;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .floating-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .floating-container {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .floating-circle {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #fcfaf7;
+            border: 2px solid black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: all;
+            left: 20px;
+            transition: bottom 0.3s ease-out, opacity 0.3s ease-out;
+        }
+
+        .floating-circle img {
+            max-width: 60%;
+            max-height: 60%;
+            object-fit: contain;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .sidebar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .sidebar-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #fcfaf7;
+            border: 2px solid black;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-circle.hidden {
+            opacity: 0;
+        }
+
+        .sidebar-circle img {
+            max-width: 60%;
+            max-height: 60%;
+            object-fit: contain;
+        }
+
+        .frame-rectangle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: min(50vh, 280px);
+            border: 3px solid black;
+            border-radius: 15px;
+            pointer-events: none;
+            z-index: 9999;
+            background: transparent;
+            transition: width 0.4s ease-out;
+        }
+
+        .frame-rectangle.expanded {
+            width: min(95vw, 1040px);
+        }
+
+        .frame-logo {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .frame-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .intro-screen {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: calc(100% - 96px);
+            height: calc(100% - 16px);
+            background: #fcfaf7;
+            z-index: 1600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .intro-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .intro-text {
+            font-size: min(5vw, 40px);
+            font-weight: bold;
+            color: black;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: min(2vw, 15px);
+            max-width: 90%;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .intro-word {
+            opacity: 0;
+            display: block;
+        }
+
+        .intro-word.from-bottom {
+            animation: slideFromBottom 0.6s ease-out forwards;
+        }
+
+        .intro-word.from-top {
+            animation: slideFromTop 0.6s ease-out forwards;
+        }
+
+        @keyframes slideFromBottom {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideFromTop {
+            0% {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(95vw, 1040px);
+            height: min(50vh, 280px);
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            overflow: hidden;
+        }
+
+        .circles-wrapper {
+            display: flex;
+            gap: min(3vw, 25px);
+            align-items: center;
+            padding: 0 20px;
+            min-width: fit-content;
+            position: relative;
+            transition: transform 0.5s linear;
+            transform: translateX(0);
+        }
+
+        .circle {
+            width: min(8vw, 70px);
+            height: min(8vw, 70px);
+            border-radius: 50%;
+            background: #fcfaf7;
+            border: 2px solid black;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: none;
+            flex-shrink: 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        @media (max-width: 768px) {
+            .circle {
+                width: min(12vw, 50px);
+                height: min(12vw, 50px);
+            }
+        }
+
+        .circle img {
+            max-width: 60%;
+            max-height: 60%;
+            object-fit: contain;
+            position: relative;
+            z-index: 10;
+        }
+
+        .circle:last-child {
+            background: #fcfaf7;
+            border: 3px solid black;
+        }
+
+        .circle:last-child::before,
+        .circle:last-child::after {
+            border-color: black;
+        }
+
+        .circle::before,
+        .circle::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 1px solid gray;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.6s ease-out;
+        }
+
+        .circle::before {
+            width: 110%;
+            height: 110%;
+        }
+
+        .circle::after {
+            width: 120%;
+            height: 120%;
+        }
+
+        .circle.growing::before {
+            opacity: 0.8;
+            width: 120%;
+            height: 120%;
+        }
+
+        .circle.growing::after {
+            opacity: 0.8;
+        }
+
+        .circle.growing {
+            transform: scale(1.2);
+        }
+
+        .mouse-cursor {
+            position: absolute;
+            width: min(3vw, 20px);
+            height: min(4vw, 27px);
+            pointer-events: none;
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .mouse-cursor svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.3));
+        }
+
+        .selection-rectangle {
+            position: absolute;
+            border: 1px solid #5eb3b3;
+            background: rgba(180, 180, 180, 0.4);
+            pointer-events: none;
+            z-index: 1999;
+            display: none;
+        }
+
+        .animated-toolbar {
+            position: absolute;
+            display: none;
+            z-index: 2001;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        .animated-toolbar img {
+            display: block;
+            height: min(8vh, 70px);
+            width: auto;
+        }
+
+        .circle.expanding {
+            transition: transform 2.5s ease-out;
+            transform: scale(80);
+            z-index: 1500;
+            border: none;
+            background: #fcfaf7;
+        }
+
+        .circle.click-effect {
+            animation: quickClick 0.2s ease;
+        }
+
+        @keyframes quickClick {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.3);
+            }
+        }
+
+        .text-cursor {
+            position: absolute;
+            width: 2px;
+            height: min(3vh, 20px);
+            background: black;
+            z-index: 2002;
+            display: none;
+            animation: blink 1s step-end infinite;
+            transform: translateY(3px);
+        }
+
+        @keyframes blink {
+
+            0%,
+            50% {
+                opacity: 1;
+            }
+
+            50.01%,
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .typed-text {
+            position: absolute;
+            font-size: min(3vh, 20px);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-weight: 400;
+            color: black;
+            z-index: 2002;
+            display: none;
+        }
+
+        .final-screen {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: calc(100% - 96px);
+            height: calc(100% - 16px);
+            background: #fcfaf7;
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 1s ease-out;
+        }
+
+        .final-screen.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .final-text {
+            font-size: min(4vw, 35px);
+            font-weight: bold;
+            color: black;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(40px, auto));
+            justify-content: center;
+            align-items: center;
+            gap: min(1.5vw, 12px);
+            max-width: 90%;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .final-word {
+            opacity: 0;
+            display: block;
+        }
+
+        .final-word.from-bottom {
+            animation: slideFromBottom 0.6s ease-out forwards;
+        }
+
+        .final-word.from-top {
+            animation: slideFromTop 0.6s ease-out forwards;
+        }
+
+        .bottom-section {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            z-index: 10001;
+        }
+
+        .pricing-text {
+            font-size: 20px;
+            color: black;
+            font-weight: 600;
+        }
+
+        .continue-button {
+            background: black;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 16px 60px;
+            font-size: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .continue-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Section Modèles - VERSION COMPACTE */
+        .models-section {
+            min-height: 80vh;
+            width: 100%;
+            padding: 60px 20px 40px;
+            background: #fcfaf7;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .models-header {
+            text-align: center;
+            margin-bottom: 30px;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease-out;
+        }
+
+        .models-header.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .models-header h2 {
+            font-size: min(7vw, 56px);
+            font-weight: bold;
+            color: black;
+            margin-bottom: 15px;
+        }
+
+        .models-header p {
+            font-size: min(3.5vw, 24px);
+            color: #666;
+        }
+
+        .compact-models-table {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border: 3px solid black;
+            max-width: 700px;
+            width: 100%;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.8s ease-out;
+            margin-bottom: 60px;
+        }
+
+        .compact-models-table.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .models-compact-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            width: 100%;
+        }
+
+        .compact-model-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 5px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .compact-model-item:hover {
+            background: #f5f3f0;
+            transform: translateY(-3px);
+        }
+
+        .compact-model-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #fcfaf7;
+            border: 2px solid black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .compact-model-icon img {
+            max-width: 20px;
+            max-height: 20px;
+            object-fit: contain;
+        }
+
+        .compact-model-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: black;
+            text-align: center;
+            line-height: 1.2;
+            word-wrap: break-word;
+            max-width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .models-compact-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+
+            .compact-models-table {
+                padding: 15px;
+            }
+
+            .compact-model-item {
+                padding: 8px 4px;
+            }
+        }
+
+        .particles-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(100, 150, 200, 0.3);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float linear infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.6;
+            }
+
+            90% {
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: translateY(-100px) translateX(var(--drift)) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Section Animation Processeur */
+        .sequence-section {
+            height: 400vh;
+            background: #fcfaf7;
+            position: relative;
+            z-index: 50;
+        }
+
+        .sequence-sticky-container {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        canvas#sequenceCanvas {
+            max-width: 100vw;
+            max-height: 100vh;
+            object-fit: contain;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* Overlay de texte pour la section processeur */
+        .sequence-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding: 80px 60px;
+        }
+
+        .sequence-title {
+            font-size: min(6vw, 72px);
+            font-weight: 700;
+            color: black;
+            text-align: center;
+            margin-bottom: 60px;
+            opacity: 0;
+            transform: translateY(-30px);
+            transition: all 0.6s ease-out;
+            text-shadow: 0 2px 10px rgba(255, 255, 255, 0.8);
+        }
+
+        .sequence-title.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .sequence-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            max-width: 600px;
+            margin-left: 0;
+            gap: 30px;
+        }
+
+        .sequence-feature {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px 30px;
+            border: 2px solid black;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.6s ease-out;
+            margin-left: 3cm;
+        }
+
+        .sequence-feature.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .sequence-feature h3 {
+            font-size: min(3.5vw, 28px);
+            font-weight: 700;
+            color: black;
+            margin-bottom: 12px;
+        }
+
+        .sequence-feature p {
+            font-size: min(2.5vw, 18px);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .sequence-overlay {
+                padding: 40px 20px;
+            }
+
+            .sequence-title {
+                font-size: min(8vw, 48px);
+                margin-bottom: 40px;
+            }
+
+            .sequence-content {
+                max-width: 100%;
+            }
+
+            .sequence-feature {
+                padding: 20px;
+            }
+
+            .sequence-feature h3 {
+                font-size: min(5vw, 24px);
+            }
+
+            .sequence-feature p {
+                font-size: min(4vw, 16px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="particles-container" id="particlesContainer"></div>
+
+    <!-- Section Hero / Page d'accueil -->
+    <div class="hero-section">
+        <nav class="top-navigation">
+            <div class="nav-left">
+                <div class="nav-logo">
+                    <img src="logo.png" alt="Mammouth Logo">
+                </div>
+                <div class="nav-brand">
+                    <div class="nav-brand-name">MAMMOUTH</div>
+                    <div class="nav-brand-tagline">Évitez l'extinction</div>
+                </div>
+            </div>
+
+            <div class="nav-center">
+                <a href="#" class="nav-link">Accueil</a>
+                <a href="#" class="nav-link">Tarif</a>
+                <a href="#" class="nav-link">API</a>
+                <a href="#" class="nav-link">Contact</a>
+            </div>
+
+            <div class="nav-right">
+                <button class="nav-button">Lancer l'application</button>
+            </div>
+        </nav>
+
+        <div class="floating-container" id="floatingContainer"></div>
+
+        <div class="sidebar">
+            <div class="sidebar-circle"><img src="adobe podcast.png" alt="Adobe Podcast"></div>
+            <div class="sidebar-circle"><img src="chatGPT.jpg" alt="ChatGPT"></div>
+            <div class="sidebar-circle"><img src="claude.png" alt="Claude"></div>
+            <div class="sidebar-circle"><img src="deepseek.png" alt="DeepSeek"></div>
+            <div class="sidebar-circle"><img src="flux.webp" alt="Flux"></div>
+            <div class="sidebar-circle"><img src="gemini.jpg" alt="Gemini"></div>
+            <div class="sidebar-circle"><img src="grok.webp" alt="Grok"></div>
+            <div class="sidebar-circle"><img src="llama.png" alt="Llama"></div>
+            <div class="sidebar-circle"><img src="Meshy.png" alt="Meshy"></div>
+            <div class="sidebar-circle"><img src="minimax.png" alt="Minimax"></div>
+            <div class="sidebar-circle"><img src="mistral.png" alt="Mistral"></div>
+            <div class="sidebar-circle"><img src="perplexity.png" alt="Perplexity"></div>
+            <div class="sidebar-circle"><img src="recraft.png" alt="Recraft"></div>
+            <div class="sidebar-circle"><img src="removebg.avif" alt="Remove BG"></div>
+            <div class="sidebar-circle"><img src="seedance.png" alt="Seedance"></div>
+            <div class="sidebar-circle"><img src="sora.png" alt="Sora"></div>
+            <div class="sidebar-circle"><img src="Stable Diffusion.png" alt="Stable Diffusion"></div>
+            <div class="sidebar-circle"><img src="Suno.webp" alt="Suno"></div>
+            <div class="sidebar-circle"><img src="veo.png" alt="Veo"></div>
+        </div>
+
+        <div class="frame-rectangle"></div>
+
+        <div class="frame-logo">
+            <img src="logo.png" alt="Logo">
+        </div>
+
+        <div class="intro-screen" id="introScreen">
+            <div class="intro-text" id="introText"></div>
+        </div>
+
+        <div class="mouse-cursor" id="mouseCursor">
+            <svg viewBox="0 0 24 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 2L2 22L8 16L12 26L14 25L10 15L18 15L2 2Z" fill="black" />
+            </svg>
+        </div>
+
+        <div class="selection-rectangle" id="selectionRect"></div>
+
+        <div class="animated-toolbar" id="toolbar">
+            <img src="image.png" alt="Toolbar">
+        </div>
+
+        <div class="text-cursor" id="textCursor"></div>
+        <div class="typed-text" id="typedText"></div>
+
+        <div class="final-screen" id="finalScreen">
+            <div class="final-text" id="finalText"></div>
+        </div>
+
+        <div class="bottom-section">
+            <div class="pricing-text">en un seul endroit dès 9.99 €/mois</div>
+            <button class="continue-button">Continuer</button>
+        </div>
+
+        <!-- Animation des cercles au centre -->
+        <div class="container" id="container">
+            <div class="circles-wrapper" id="circlesWrapper">
+                <div class="circle"><img src="adobe podcast.png" alt="Adobe Podcast"></div>
+                <div class="circle"><img src="chatGPT.jpg" alt="ChatGPT"></div>
+                <div class="circle"><img src="claude.png" alt="Claude"></div>
+                <div class="circle"><img src="deepseek.png" alt="DeepSeek"></div>
+                <div class="circle"><img src="flux.webp" alt="Flux"></div>
+                <div class="circle"><img src="gemini.jpg" alt="Gemini"></div>
+                <div class="circle"><img src="grok.webp" alt="Grok"></div>
+                <div class="circle"><img src="llama.png" alt="Llama"></div>
+                <div class="circle"><img src="Meshy.png" alt="Meshy"></div>
+                <div class="circle"><img src="minimax.png" alt="Minimax"></div>
+                <div class="circle"><img src="mistral.png" alt="Mistral"></div>
+                <div class="circle"><img src="perplexity.png" alt="Perplexity"></div>
+                <div class="circle"><img src="recraft.png" alt="Recraft"></div>
+                <div class="circle"><img src="removebg.avif" alt="Remove BG"></div>
+                <div class="circle"><img src="seedance.png" alt="Seedance"></div>
+                <div class="circle"><img src="sora.png" alt="Sora"></div>
+                <div class="circle"><img src="Stable Diffusion.png" alt="Stable Diffusion"></div>
+                <div class="circle"><img src="Suno.webp" alt="Suno"></div>
+                <div class="circle"><img src="veo.png" alt="Veo"></div>
+                <div class="circle"></div>
+            </div>
+        </div>
+    </div>
+    <!-- Fin Section Hero -->
+
+    <!-- Section Modèles IA - VERSION COMPACTE CORRIGÉE -->
+    <section class="models-section" id="models">
+        <div class="models-header">
+            <h2>Tous les modèles IA</h2>
+            <p>Accédez aux meilleurs modèles d'intelligence artificielle</p>
+        </div>
+
+        <div class="compact-models-table">
+            <div class="models-compact-grid">
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="Stable Diffusion.png" alt="Stable Diffusion"></div>
+                    <div class="compact-model-name">Stable Diffusion</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="recraft.png" alt="Recraft"></div>
+                    <div class="compact-model-name">Recraft</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="sora.png" alt="Sora"></div>
+                    <div class="compact-model-name">Sora</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="veo.png" alt="Veo"></div>
+                    <div class="compact-model-name">Veo</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="minimax.png" alt="Minimax"></div>
+                    <div class="compact-model-name">Minimax</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="Suno.webp" alt="Suno"></div>
+                    <div class="compact-model-name">Suno</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="adobe podcast.png" alt="Adobe Podcast"></div>
+                    <div class="compact-model-name">Adobe Podcast</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="Meshy.png" alt="Meshy"></div>
+                    <div class="compact-model-name">Meshy</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="removebg.avif" alt="Remove BG"></div>
+                    <div class="compact-model-name">Remove.bg</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="seedance.png" alt="Seedance"></div>
+                    <div class="compact-model-name">Seedance</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="chatGPT.jpg" alt="ChatGPT"></div>
+                    <div class="compact-model-name">ChatGPT</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="claude.png" alt="Claude"></div>
+                    <div class="compact-model-name">Claude</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="gemini.jpg" alt="Gemini"></div>
+                    <div class="compact-model-name">Gemini</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="deepseek.png" alt="DeepSeek"></div>
+                    <div class="compact-model-name">DeepSeek</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="mistral.png" alt="Mistral"></div>
+                    <div class="compact-model-name">Mistral AI</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="llama.png" alt="Llama"></div>
+                    <div class="compact-model-name">Llama</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="grok.webp" alt="Grok"></div>
+                    <div class="compact-model-name">Grok</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="perplexity.png" alt="Perplexity"></div>
+                    <div class="compact-model-name">Perplexity</div>
+                </div>
+
+                <div class="compact-model-item">
+                    <div class="compact-model-icon"><img src="flux.webp" alt="Flux"></div>
+                    <div class="compact-model-name">Flux</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Nouvelle Section Animation Scroll Processeur -->
+    <section class="sequence-section" id="sequenceSection">
+        <div class="sequence-sticky-container">
+            <canvas id="sequenceCanvas"></canvas>
+
+            <!-- Overlay avec titre et texte descriptif -->
+            <div class="sequence-overlay">
+                <h2 class="sequence-title" id="sequenceTitle">Une excellente puissance de calcul</h2>
+
+                <div class="sequence-content">
+                    <div class="sequence-feature" id="feature1">
+                        <h3>Des capacités de raisonnement élevées</h3>
+                        <p>Notre infrastructure optimisée offre des performances exceptionnelles pour les tâches les
+                            plus exigeantes en IA.</p>
+                    </div>
+
+                    <div class="sequence-feature" id="feature2">
+                        <h3>Une infrastructure pensée pour l'efficacité</h3>
+                        <p>Conçue pour maximiser la rapidité et minimiser les coûts, notre plateforme garantit une
+                            expérience fluide.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Système de particules flottantes
+        function createParticles() {
+            const particlesContainer = document.getElementById('particlesContainer');
+            const particleCount = 30;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+
+                const size = Math.random() * 9 + 3;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+
+                particle.style.left = Math.random() * 100 + '%';
+
+                const delay = Math.random() * 15;
+                particle.style.animationDelay = delay + 's';
+
+                const duration = Math.random() * 15 + 15;
+                particle.style.animationDuration = duration + 's';
+
+                const drift = (Math.random() - 0.5) * 200;
+                particle.style.setProperty('--drift', drift + 'px');
+
+                particle.style.opacity = Math.random() * 0.3 + 0.2;
+
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        createParticles();
+
+        function handleScrollAnimations() {
+            const elements = document.querySelectorAll('.models-header, .compact-models-table');
+
+            elements.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                const windowHeight = window.innerHeight;
+
+                if (rect.top < windowHeight * 0.8) {
+                    el.classList.add('visible');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', handleScrollAnimations);
+        handleScrollAnimations();
+
+        const sidebar = document.querySelector('.sidebar');
+        const sidebarCircles = Array.from(document.querySelectorAll('.sidebar-circle'));
+        const floatingContainer = document.getElementById('floatingContainer');
+
+        sidebar.addEventListener('scroll', () => {
+            const scrollTop = sidebar.scrollTop;
+            const maxScroll = sidebar.scrollHeight - sidebar.clientHeight;
+            const scrollPercent = scrollTop / maxScroll;
+
+            floatingContainer.innerHTML = '';
+
+            sidebarCircles.forEach(circle => {
+                circle.classList.remove('hidden');
+            });
+
+            if (scrollTop < 10) {
+                return;
+            }
+
+            const totalCircles = sidebarCircles.length;
+            const circlesToShow = Math.floor(scrollPercent * totalCircles);
+
+            const wrapper = document.createElement('div');
+            wrapper.style.minHeight = (circlesToShow * 70 + 20) + 'px';
+            floatingContainer.appendChild(wrapper);
+
+            for (let i = 0; i < circlesToShow && i < totalCircles; i++) {
+                const circle = sidebarCircles[i];
+                circle.classList.add('hidden');
+
+                const floatingCircle = document.createElement('div');
+                floatingCircle.className = 'floating-circle';
+                floatingCircle.innerHTML = circle.innerHTML;
+                wrapper.appendChild(floatingCircle);
+
+                const topPosition = 20 + (i * 70);
+                floatingCircle.style.bottom = 'auto';
+                floatingCircle.style.top = topPosition + 'px';
+                floatingCircle.style.opacity = '1';
+            }
+
+            setTimeout(() => {
+                floatingContainer.scrollTop = floatingContainer.scrollHeight;
+            }, 50);
+        });
+
+        const circles = document.querySelectorAll('.circle');
+        const container = document.getElementById('container');
+        const circlesWrapper = document.getElementById('circlesWrapper');
+        const mouseCursor = document.getElementById('mouseCursor');
+        const selectionRect = document.getElementById('selectionRect');
+        const toolbar = document.getElementById('toolbar');
+        const textCursor = document.getElementById('textCursor');
+        const typedText = document.getElementById('typedText');
+        const lastCircle = circles[circles.length - 1];
+        const introScreen = document.getElementById('introScreen');
+        const introText = document.getElementById('introText');
+        const frameRect = document.querySelector('.frame-rectangle');
+
+        async function expandFrameRectangle() {
+            await sleep(300);
+            frameRect.classList.add('expanded');
+            await sleep(400);
+        }
+
+        function getResponsiveValues() {
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+
+            return {
+                rectWidth: Math.min(vw * 0.95, 1040),
+                rectHeight: Math.min(vh * 0.5, 280),
+                fontSize: Math.min(vh * 0.03, 20),
+                cursorHeight: Math.min(vh * 0.03, 20)
+            };
+        }
+
+        async function playIntroAnimation() {
+            const text = "Accéder à la puissance des grands modèles";
+            const words = text.split(' ');
+
+            words.forEach((word, index) => {
+                const wordSpan = document.createElement('span');
+                wordSpan.className = 'intro-word';
+                wordSpan.textContent = word;
+                introText.appendChild(wordSpan);
+            });
+
+            const wordElements = document.querySelectorAll('.intro-word');
+
+            for (let i = 0; i < wordElements.length; i++) {
+                const word = wordElements[i];
+                const fromBottom = i % 2 === 0;
+
+                word.classList.add(fromBottom ? 'from-bottom' : 'from-top');
+                word.style.animationDelay = (i * 0.1) + 's';
+            }
+
+            await sleep(wordElements.length * 100 + 600 + 400);
+
+            introScreen.classList.add('fade-out');
+            await sleep(500);
+            introScreen.style.display = 'none';
+        }
+
+        async function animateCircles() {
+            await sleep(300);
+
+            const wrapperWidth = circlesWrapper.offsetWidth;
+            const containerWidth = container.clientWidth;
+            const maxTranslate = containerWidth - wrapperWidth - 40;
+            const translateAmount = Math.max(maxTranslate, -(wrapperWidth - containerWidth + 40));
+
+            circlesWrapper.style.transition = 'transform 0.3s linear';
+            circlesWrapper.style.transform = 'translateX(' + translateAmount + 'px)';
+
+            await sleep(300);
+
+            await animateMouseClick();
+        }
+
+        function humanMove(startX, startY, endX, endY, duration, callback) {
+            const startTime = performance.now();
+            const deltaX = endX - startX;
+            const deltaY = endY - startY;
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                const easeProgress = progress < 0.5
+                    ? 2 * progress * progress
+                    : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+
+                const wobbleX = Math.sin(progress * Math.PI * 4) * 3;
+                const wobbleY = Math.sin(progress * Math.PI * 3) * 2;
+
+                const currentX = startX + deltaX * easeProgress + wobbleX;
+                const currentY = startY + deltaY * easeProgress + wobbleY;
+
+                callback(currentX, currentY, progress);
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        async function playSecondTextAnimation() {
+            introScreen.style.display = 'flex';
+            introScreen.classList.remove('fade-out');
+            introScreen.style.opacity = '1';
+            introText.innerHTML = '';
+
+            const text = "mais aussi";
+            const words = text.split(' ');
+
+            words.forEach((word, index) => {
+                const wordSpan = document.createElement('span');
+                wordSpan.className = 'intro-word';
+                wordSpan.textContent = word;
+                introText.appendChild(wordSpan);
+            });
+
+            const wordElements = document.querySelectorAll('.intro-word');
+
+            for (let i = 0; i < wordElements.length; i++) {
+                const word = wordElements[i];
+                const fromBottom = i % 2 === 0;
+
+                word.classList.add(fromBottom ? 'from-bottom' : 'from-top');
+                word.style.animationDelay = (i * 0.15) + 's';
+            }
+
+            await sleep(wordElements.length * 150 + 600 + 1000);
+
+            introScreen.classList.add('fade-out');
+            await sleep(500);
+            introScreen.style.display = 'none';
+        }
+
+        async function animateMouseClick() {
+            const values = getResponsiveValues();
+            const rect = lastCircle.getBoundingClientRect();
+            const targetX = rect.left + rect.width / 2;
+            const targetY = rect.top + rect.height / 2;
+
+            mouseCursor.style.left = (window.innerWidth + 50) + 'px';
+            mouseCursor.style.top = targetY + 'px';
+            mouseCursor.style.opacity = '1';
+            mouseCursor.style.transition = 'none';
+
+            await sleep(100);
+
+            await new Promise(resolve => {
+                humanMove(window.innerWidth + 50, targetY, targetX, targetY, 800, (x, y, progress) => {
+                    mouseCursor.style.left = x + 'px';
+                    mouseCursor.style.top = y + 'px';
+                    if (progress >= 1) resolve();
+                });
+            });
+
+            await sleep(200);
+
+            lastCircle.classList.add('click-effect');
+            lastCircle.classList.add('expanding');
+            await sleep(200);
+            lastCircle.classList.remove('click-effect');
+            await sleep(1000);
+
+            await playSecondTextAnimation();
+
+            const rectWidth = values.rectWidth * 0.45;
+            const rectHeight = values.rectHeight * 0.48;
+            const rectStartX = window.innerWidth / 2 - rectWidth / 2;
+            const rectStartY = window.innerHeight / 2 - rectHeight / 2 + values.rectHeight * 0.1;
+
+            const currentX = targetX;
+            const currentY = targetY;
+
+            await new Promise(resolve => {
+                humanMove(currentX, currentY, rectStartX, rectStartY, 800, (x, y, progress) => {
+                    mouseCursor.style.left = x + 'px';
+                    mouseCursor.style.top = y + 'px';
+                    if (progress >= 1) resolve();
+                });
+            });
+
+            await sleep(200);
+
+            selectionRect.style.display = 'block';
+            selectionRect.style.left = rectStartX + 'px';
+            selectionRect.style.top = rectStartY + 'px';
+            selectionRect.style.width = '0px';
+            selectionRect.style.height = '0px';
+
+            toolbar.style.display = 'block';
+            toolbar.style.left = rectStartX + 'px';
+            toolbar.style.top = (rectStartY - values.rectHeight * 0.28) + 'px';
+
+            await sleep(50);
+            toolbar.style.opacity = '1';
+            toolbar.style.transform = 'translateY(0)';
+
+            await new Promise(resolve => {
+                humanMove(rectStartX, rectStartY, rectStartX + rectWidth, rectStartY + rectHeight, 1200, (x, y, progress) => {
+                    mouseCursor.style.left = x + 'px';
+                    mouseCursor.style.top = y + 'px';
+                    selectionRect.style.width = (x - rectStartX) + 'px';
+                    selectionRect.style.height = (y - rectStartY) + 'px';
+                    if (progress >= 1) resolve();
+                });
+            });
+
+            await sleep(500);
+
+            const leftTargetX = rectStartX + 20;
+            const leftTargetY = rectStartY + rectHeight / 2;
+
+            await new Promise(resolve => {
+                humanMove(
+                    rectStartX + rectWidth,
+                    rectStartY + rectHeight,
+                    leftTargetX,
+                    leftTargetY,
+                    1000,
+                    (x, y, progress) => {
+                        mouseCursor.style.left = x + 'px';
+                        mouseCursor.style.top = y + 'px';
+                        if (progress >= 1) resolve();
+                    }
+                );
+            });
+
+            await sleep(300);
+
+            mouseCursor.style.transform = 'scale(0.9)';
+            await sleep(100);
+            mouseCursor.style.transform = 'scale(1)';
+
+            const toolbarImg = toolbar.querySelector('img');
+            toolbarImg.src = 'image2.png';
+
+            await sleep(100);
+
+            textCursor.style.display = 'block';
+            textCursor.style.left = leftTargetX + 'px';
+            textCursor.style.top = (rectStartY + rectHeight / 2 - values.cursorHeight / 2) + 'px';
+
+            const exitTargetX = window.innerWidth + 100;
+            const exitTargetY = window.innerHeight + 100;
+
+            let mouseLeftRectangle = false;
+
+            await new Promise(resolve => {
+                humanMove(
+                    leftTargetX,
+                    leftTargetY,
+                    exitTargetX,
+                    exitTargetY,
+                    1000,
+                    (x, y, progress) => {
+                        mouseCursor.style.left = x + 'px';
+                        mouseCursor.style.top = y + 'px';
+
+                        if (!mouseLeftRectangle &&
+                            (x > rectStartX + rectWidth || y > rectStartY + rectHeight)) {
+                            mouseLeftRectangle = true;
+                            resolve();
+                        }
+
+                        if (progress >= 1 && !mouseLeftRectangle) {
+                            resolve();
+                        }
+                    }
+                );
+            });
+
+            const textToType = "une alternative qui concurrence Figma";
+            typedText.style.display = 'block';
+            typedText.style.left = leftTargetX + 'px';
+            typedText.style.top = (rectStartY + rectHeight / 2 - values.cursorHeight / 2) + 'px';
+
+            for (let i = 0; i < textToType.length; i++) {
+                typedText.textContent += textToType[i];
+                textCursor.style.left = (leftTargetX + typedText.offsetWidth) + 'px';
+                await sleep(50 + Math.random() * 20);
+            }
+
+            await sleep(1500);
+
+            const finalScreen = document.getElementById('finalScreen');
+            const finalText = document.getElementById('finalText');
+            finalScreen.classList.add('show');
+
+            await sleep(500);
+
+            const finalTextContent = "Restez au sommet de l'IA";
+            const finalWords = finalTextContent.split(' ');
+
+            finalWords.forEach((word, index) => {
+                const wordSpan = document.createElement('span');
+                wordSpan.className = 'final-word';
+                wordSpan.textContent = word;
+                finalText.appendChild(wordSpan);
+            });
+
+            const finalWordElements = document.querySelectorAll('.final-word');
+
+            for (let i = 0; i < finalWordElements.length; i++) {
+                const word = finalWordElements[i];
+                const fromBottom = i % 2 === 0;
+
+                word.classList.add(fromBottom ? 'from-bottom' : 'from-top');
+                word.style.animationDelay = (i * 0.15) + 's';
+            }
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        window.addEventListener('load', async () => {
+            await expandFrameRectangle();
+            await playIntroAnimation();
+            animateCircles();
+        });
+
+        // Script pour l'animation de séquence d'images au scroll
+        const canvas = document.getElementById('sequenceCanvas');
+        const context = canvas.getContext('2d');
+        const sequenceSection = document.getElementById('sequenceSection');
+
+        // Configuration
+        const frameCount = 82; // video_000.png à video_081.png => 82 images
+        const frames = [];
+        const imageFolder = 'prosseceur'; // Nom du dossier corrigé selon l'explorateur (prosseceur)
+        // Note: Si le dossier est "image_processeur", changez la variable ci-dessus.
+
+        // Préchargement des images
+        const preloadImages = () => {
+            for (let i = 0; i < frameCount; i++) {
+                const img = new Image();
+                // Formatage du nom de fichier avec 3 chiffres (000, 001, ..., 081)
+                const frameIndex = i.toString().padStart(3, '0');
+                img.src = `${imageFolder}/video_${frameIndex}.png`;
+                frames.push(img);
+            }
+        };
+
+        // Dessiner une image spécifique
+        const renderFrame = (index) => {
+            if (index >= 0 && index < frames.length) {
+                const img = frames[index];
+
+                // Calcul pour centrer et remplir le canvas tout en gardant le ratio (contain)
+                // On croppe 5 pixels à droite de l'image source pour enlever la barre noire
+                const cropRight = 5;
+                const sourceWidth = Math.max(0, img.width - cropRight);
+                const sourceHeight = img.height;
+
+                const canvasRatio = canvas.width / canvas.height;
+                const imgRatio = sourceWidth / sourceHeight;
+
+                let drawWidth, drawHeight, offsetX, offsetY;
+
+                if (canvasRatio > imgRatio) {
+                    drawHeight = canvas.height;
+                    drawWidth = sourceWidth * (canvas.height / sourceHeight);
+                    offsetX = (canvas.width - drawWidth) / 2;
+                    offsetY = 0;
+                } else {
+                    drawWidth = canvas.width;
+                    drawHeight = sourceHeight * (canvas.width / sourceWidth);
+                    offsetX = 0;
+                    offsetY = (canvas.height - drawHeight) / 2;
+                }
+
+                context.clearRect(0, 0, canvas.width, canvas.height);
+                // Utilisation de la version complète de drawImage pour cropper la source
+                // drawImage(image, sx, sy, sWidth, sHeight, dx, dy, dWidth, dHeight)
+                context.drawImage(img, 0, 0, sourceWidth, sourceHeight, offsetX, offsetY, drawWidth, drawHeight);
+            }
+        };
+
+        // Mise à jour de la taille du canvas
+        const updateCanvasSize = () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            // Redessiner l'image actuelle après redimensionnement
+            const currentScroll = window.scrollY; // Simplification, idéalement on garde l'index courant
+            requestAnimationFrame(() => handleSequenceScroll());
+        };
+
+        // Gestionnaire de scroll
+        const handleSequenceScroll = () => {
+            const sectionRect = sequenceSection.getBoundingClientRect();
+            const sectionTop = sectionRect.top;
+            const sectionHeight = sectionRect.height;
+            const windowHeight = window.innerHeight;
+
+            // On commence l'animation quand la section entre dans la vue
+            // La section a une hauteur de 500vh (définie en CSS)
+            // La partie "utile" pour scroller est (sectionHeight - windowHeight)
+
+            if (sectionTop <= 0 && sectionRect.bottom >= 0) {
+                // Pourcentage de scroll dans la section
+                // 0 au début, 1 à la fin
+                const scrollableDistance = sectionHeight - windowHeight;
+                const scrolledDistance = -sectionTop;
+
+                let scrollProgress = scrolledDistance / scrollableDistance;
+                scrollProgress = Math.max(0, Math.min(1, scrollProgress));
+
+                // L'animation des frames se déroule sur les 50 premiers % du scroll
+                // Les 50% restants permettent de scroller après la dernière image
+                const animationProgress = Math.min(scrollProgress / 0.5, 1);
+
+                const frameIndex = Math.min(
+                    frameCount - 1,
+                    Math.floor(animationProgress * frameCount)
+                );
+
+                renderFrame(frameIndex);
+
+                // Récupération des éléments overlay
+                const sequenceTitle = document.getElementById('sequenceTitle');
+                const feature1 = document.getElementById('feature1');
+                const feature2 = document.getElementById('feature2');
+                const sequenceOverlay = document.querySelector('.sequence-overlay');
+
+                // Afficher les éléments uniquement quand on atteint la dernière image (frame 81)
+                if (frameIndex >= frameCount - 1) {
+                    // Afficher le titre immédiatement
+                    sequenceTitle.classList.add('visible');
+
+                    // Afficher les features avec un léger délai
+                    setTimeout(() => {
+                        feature1.classList.add('visible');
+                    }, 200);
+
+                    setTimeout(() => {
+                        feature2.classList.add('visible');
+                    }, 400);
+
+                    // Après 50% de scroll, déplacer l'overlay vers le haut pour révéler la suite
+                    if (scrollProgress > 0.5) {
+                        const scrollAfter50 = (scrollProgress - 0.5) / 0.5; // 0 à 1
+                        const translateY = scrollAfter50 * 300; // Déplacer jusqu'à 300px vers le haut
+                        sequenceOverlay.style.transform = `translateY(-${translateY}px)`;
+                    } else {
+                        sequenceOverlay.style.transform = 'translateY(0)';
+                    }
+                } else {
+                    // Masquer les éléments quand on scroll vers le haut (avant la dernière image)
+                    sequenceTitle.classList.remove('visible');
+                    feature1.classList.remove('visible');
+                    feature2.classList.remove('visible');
+                    sequenceOverlay.style.transform = 'translateY(0)';
+                }
+
+            } else if (sectionTop > 0) {
+                // Avant la section
+                renderFrame(0);
+
+                // Masquer les éléments
+                const sequenceTitle = document.getElementById('sequenceTitle');
+                const feature1 = document.getElementById('feature1');
+                const feature2 = document.getElementById('feature2');
+
+                if (sequenceTitle) sequenceTitle.classList.remove('visible');
+                if (feature1) feature1.classList.remove('visible');
+                if (feature2) feature2.classList.remove('visible');
+            } else if (sectionRect.bottom < 0) {
+                // Après la section
+                renderFrame(frameCount - 1);
+            }
+        };
+
+        // Initialisation
+        preloadImages();
+        window.addEventListener('resize', updateCanvasSize);
+        window.addEventListener('scroll', handleSequenceScroll);
+
+        // Premier rendu
+        frames[0].onload = () => {
+            updateCanvasSize();
+            renderFrame(0);
+        };
+    </script>
+</body>
+
+</html>
